@@ -14,7 +14,7 @@
 
 const CFG = Object.assign(
   {
-    mode: "mock",            // "mock" or "netpie"
+    mode: "netpie",            // "mock" or "netpie"
     clientId: "",
     token: "",
     deviceAlias: "",         // alias of the ESP32 device in the same NETPIE group
@@ -89,8 +89,9 @@ function mockTransport() {
       });
     },
     setDoor(open) {
+      const wasOpen = s.reed === 1;
       s.reed = open ? 1 : 0;
-      if (open && !s.alarm) {
+      if (open && !wasOpen && !s.alarm) {
         saved = { buzzer: s.buzzer, rgb: s.rgb.slice() };
         s.alarm = 1;
         s.buzzer = 1;
@@ -149,13 +150,16 @@ function render() {
   const alarm = !!(s && s.alarm);
 
   // Door
-  const door = !s ? "unknown" : s.reed ? "open" : "closed";
+  const door = s?.reed === 1 ? "open" : "closed";
   $("door-card").dataset.door = door;
-  $("door-state").textContent = door === "unknown" ? "—" : door.toUpperCase();
-  $("door-since").textContent = ui.doorSince ? `since ${clock(ui.doorSince)}` : "";
+  $("door-state").textContent = door.toUpperCase();
+  $("door-since").textContent = ui.doorSince ? `since ${clock(ui.doorSince)}` : "Waiting for board";
 
   // Alarm banner
   $("alarm").hidden = !alarm;
+  $("alarm-detail").textContent = s?.reed === 0
+    ? "The door is now closed. The alarm stays on until you acknowledge."
+    : "The light and buzzer are alerting. Controls are locked until you acknowledge.";
   $("alarm-time").textContent = alarm ? `at ${clock(ui.alarmSince)}` : "";
   $("ack-btn").disabled = !!(p && p.key === "alarm");
   document.title = alarm ? "⚠ Door opened · Door Guard" : "Door Guard";
@@ -197,7 +201,7 @@ function render() {
   }
 
   // Demo button
-  if (isMock) $("demo-door").textContent = transport.isDoorOpen() ? "Close door (bring magnet back)" : "Open door (remove magnet)";
+  if (isMock) $("demo-door").textContent = transport.isDoorOpen() ? "Close door (remove magnet)" : "Open door (bring magnet near)";
 }
 
 /* ------------------------------------------------------------------ */
@@ -208,7 +212,7 @@ function applyState(next) {
   const prev = ui.state;
   const now = Date.now();
   next = {
-    reed: next.reed ? 1 : 0,
+    reed: next.reed === 1 || next.reed === "1" ? 1 : 0,
     alarm: next.alarm ? 1 : 0,
     buzzer: next.buzzer ? 1 : 0,
     rgb: Array.isArray(next.rgb) ? next.rgb.map(clamp) : [0, 0, 0],

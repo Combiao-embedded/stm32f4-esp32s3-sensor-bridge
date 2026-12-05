@@ -19,7 +19,7 @@ Browser (app.js) ──fetch PUT /message──> NETPIE ──@msg/cmd──> ES
 Browser (app.js) <──fetch GET /shadow── NETPIE <──shadow───── ESP32 <──UART── STM32
 ```
 
-The page uses the NETPIE 2020 REST API (`https://api.netpie.io/v2/device`). The API allows browser requests (CORS `*`). The packet format is in [`docs/wiring-pinout.md`](../docs/wiring-pinout.md#4-dashboard-additions-proposed--needs-stm32--esp32-sign-off).
+The page uses the NETPIE 2020 REST API (`https://api.netpie.io/v2/device`). The API allows browser requests (CORS `*`). The packet format is in [`docs/wiring-pinout.md`](../docs/wiring-pinout.md#3-uart-data-packet-format).
 
 ## Run it
 

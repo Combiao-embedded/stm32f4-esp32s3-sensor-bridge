@@ -24,20 +24,20 @@
       <div class="alarm-body">
         <strong>Door opened</strong>
         <span id="alarm-time"></span>
-        <p>The light and buzzer are alerting. Controls are locked until you acknowledge.</p>
+        <p id="alarm-detail">The light and buzzer are alerting. Controls are locked until you acknowledge.</p>
       </div>
       <button class="btn btn-alarm" id="ack-btn" type="button">Acknowledge</button>
     </section>
 
     <div class="grid">
       <!-- Door status -->
-      <section class="card door" id="door-card" data-door="unknown">
+      <section class="card door" id="door-card" data-door="closed">
         <h2>Door</h2>
         <div class="door-visual" aria-hidden="true">
           <span class="door-frame"><span class="door-leaf"></span></span>
         </div>
-        <p class="door-state" id="door-state">—</p>
-        <p class="muted" id="door-since"></p>
+        <p class="door-state" id="door-state">CLOSED</p>
+        <p class="muted" id="door-since">Waiting for board</p>
       </section>
 
       <!-- Light control -->
