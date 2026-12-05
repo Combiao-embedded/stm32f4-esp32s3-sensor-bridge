@@ -17,6 +17,17 @@ Handles real-time hardware interfacing for the **KY-021**, **KY-012**, and **KY-
 2. Build the project (`Ctrl + B` / `Cmd + B`).
 3. Connect the ST-Link programmer and click **Run / Debug** to flash the STM32F4.
 
-## Folder Layout
-* `Core/Inc/` — Header files (`ky021.h`, `ky012.h`, `ky016.h`, `uart_bridge.h`)
-* `Core/Src/` — Source files and `main.c`
+## Verify UART and the alarm
+
+Connect a 3.3 V USB-to-UART adapter to USART1 using the
+[wiring and protocol guide](../docs/wiring-pinout.md), then use 115200 8N1
+with a newline after each command. ST-Link Virtual COM on USART2 also shows
+telemetry. Commands are received on USART1.
+
+1. With the magnet away (closed), send `{"rgb":[0,255,0]}` and check for green.
+2. Bring the magnet near the reed switch (open). Check for red, buzzer on, and `"alarm":1`.
+3. Send `{"rgb":[0,0,0]}` during the alarm and verify that the LED stays red.
+4. Close the door and verify that the alarm stays active. Open again and send
+   `{"ack":1}` while the door is still open. Check that the buzzer turns off,
+   the LED returns to green, and the alarm stays cleared.
+5. Close and reopen the door to trigger a new alarm.
